@@ -57,7 +57,6 @@ main = do
       putStrLn
         $ "Asserting: our result (" ++ show part2Result
         ++ ") == test answer (" ++ show test2Answer ++ ")"
-      -- assert (part2Result == test2Answer) $ return ()
     "part1" -> print $ part1 inputLines
     "part2" -> print $ part2 inputLines
     _       -> print $ "invalid part: " ++ show part
