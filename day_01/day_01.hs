@@ -1,13 +1,10 @@
-{-# LANGUAGE OverloadedStrings #-}
-
 import Data.List (group, sort)
-import Data.List.NonEmpty qualified as NE
 
-part1 :: NE.NonEmpty String -> Int
+part1 :: [String] -> Int
 part1 inputLines = foldl (\acc (_, x) -> acc * x) 1 (take 3 sorted)
   where
-    parsedLines = NE.map (read @Int) inputLines
-    sorted = NE.reverse $ NE.sort $ NE.map (\xs -> (length xs, NE.head xs)) $ NE.group $ NE.sort parsedLines
+    parsedLines = map (read @Int) inputLines
+    sorted = reverse $ sort $ map (\xs -> (length xs, head xs)) $ group $ sort parsedLines
 
 part2 :: [String] -> Int
 part2 inputLines = foldl (\acc (_, x) -> acc * x) 1 (take 3 sorted)
@@ -18,8 +15,6 @@ part2 inputLines = foldl (\acc (_, x) -> acc * x) 1 (take 3 sorted)
 main :: IO ()
 main = do
   inputLines <- lines <$> readFile "input.txt"
-  let neLines = NE.fromList inputLines
-  print neLines
   print $ part1 inputLines
   print $ part2 inputLines
 
