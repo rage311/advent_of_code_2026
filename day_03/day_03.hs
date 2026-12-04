@@ -28,13 +28,13 @@ findSquares (row:rows) trees = go row <> findSquares rows trees
       <> go rest
 
 part1 :: [String] -> Int
-part1 inputLines = length $ findSquares (byRow inputLines) $ grid inputLines
+part1 inputLines = length $ findSquares treeRows trees
+  where
+    trees    = mapTrees inputLines
+    treeRows = groupBy (\a b -> snd a == snd b) trees
 
-byRow :: [String] -> [[(Int, Int)]]
-byRow inputLines = groupBy (\a b -> snd a == snd b) $ grid inputLines
-
-grid :: [String] -> [(Int, Int)]
-grid inputLines =
+mapTrees :: [String] -> [(Int, Int)]
+mapTrees inputLines =
   [ (x, y)
   | (y, str) <- zip [0 ..] inputLines,
     (x, ch) <- zip [0 ..] str,
