@@ -4,41 +4,34 @@ import Data.Maybe
 import System.Environment (getArgs)
 
 test1Answer :: Int
-test1Answer = 1
+test1Answer = 30
 
 test2Answer :: Int
-test2Answer = undefined
+test2Answer = 30
 
 fileName :: String -> String
 fileName "test1" = "test1.txt"
 fileName "test2" = "test2.txt"
 fileName _ = "input.txt"
 
-findSquares :: [[(Int, Int)]] -> [(Int, Int)] -> [(Int, Int)]
-findSquares byRow trees = go trees
+findSquares :: [[(Int, Int)]] -> [(Int, Int)] -> [((Int, Int), (Int, Int))]
+findSquares [] _ = []
+findSquares (row:rows) trees = go row <> findSquares rows trees
   where
     go [] = []
-    go [_] = []
-    go ((trX, trY) : trs) =
-      filter
-        ( \(trX', trY') ->
-            let offset = trX' - trX
-             in elem (trX, trY + offset) trees && elem (trX', trY + offset) trees
-        )
-        trees
-        <> go trs
+    go ((trX, trY):rest) =
+      [ ((trX, trY), (trX', trY'))
+        | (trX', trY') <- rest
+        , let offset = trX' - trX
+           in elem (trX, trY + offset) trees && elem (trX', trY + offset) trees
+      ]
+      <> go rest
 
-part1 :: [String] -> [[(Int, Int)]]
-part1 inputLines = grid -- findSquares grid
-  where
-    byRow = groupBy (\a b -> snd a == snd b) $ grid inputLines
+part1 :: [String] -> Int
+part1 inputLines = length $ findSquares (byRow inputLines) $ grid inputLines
 
--- grid =
---   map
---     ( \(y, str) ->
---         map (\(x, ch) -> (x, y)) $ zip [0 ..] $ filter (== '#') str
---     )
---     $ zip [0 ..] inputLines
+byRow :: [String] -> [[(Int, Int)]]
+byRow inputLines = groupBy (\a b -> snd a == snd b) $ grid inputLines
 
 grid :: [String] -> [(Int, Int)]
 grid inputLines =
@@ -47,9 +40,6 @@ grid inputLines =
     (x, ch) <- zip [0 ..] str,
     ch == '#'
   ]
-
--- [[(0, 0), (1, 0)]
--- ,[(0, 1), (1, 1)]
 
 part2 :: [String] -> Int
 part2 inputLines = undefined
@@ -62,7 +52,6 @@ main = do
   putStrLn $ "Running: " ++ part
 
   inputLines <- lines <$> readFile (fileName part)
-  print $ gridFitty inputLines
 
   case part of
     "test1" -> do
@@ -74,7 +63,7 @@ main = do
           ++ ") == test answer ("
           ++ show test1Answer
           ++ ")"
-    -- assert (part1Result == test1Answer) $ return ()
+      assert (part1Result == test1Answer) $ return ()
     "test2" -> do
       let part2Result = part2 inputLines
       print part2Result

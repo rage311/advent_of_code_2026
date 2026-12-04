@@ -33,7 +33,7 @@ travel [] _ = 0
 travel (step:steps) (point:points) = distance + (travel steps remaining)
   where
     (traveled, remaining) = break (== step) points
-    distance  = length traveled + 1
+    distance = length traveled + 1
 
 main :: IO ()
 main = do
