@@ -23,15 +23,13 @@ validInstr target instr = (len >= length instr) && wildcardMatch target cycledIn
 
 -- needle must be >= length of wildStr
 wildcardMatch :: String -> String -> Bool
-wildcardMatch wildStr needle =
-  let realCharPos = [(x, ch) | (x, ch) <- zip [0 ..] wildStr, ch /= '?']
-   in all (\(x, ch) -> needle !! x == ch) realCharPos
+wildcardMatch wildStr needle = all (\(x, ch) -> needle !! x == ch) realCharPos
+  where
+    realCharPos = [(x, ch) | (x, ch) <- zip [0 ..] wildStr, ch /= '?']
 
 wildcardPermuts :: Int -> [Char] -> [[Char]]
 wildcardPermuts maxLen reqChars =
-  sortBy (\a b -> length a `compare` length b) replications
-  where
-    replications = concatMap (\x -> replicateM x reqChars) [1 .. maxLen]
+  sortOn length $ concatMap (\x -> replicateM x reqChars) [1 .. maxLen]
 
 findValidInstruction :: String -> String
 findValidInstruction input =
@@ -61,7 +59,6 @@ main = do
   putStrLn $ "Running: " ++ part
 
   inputLines <- lines <$> readFile (fileName part)
-  print $ wildcardMatch "o??v???y" "ovyvoovy"
 
   case part of
     "test1" -> do
