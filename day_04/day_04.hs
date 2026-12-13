@@ -41,9 +41,7 @@ findValidInstruction input =
     uniqLetters = nub $ filter (/= '?') input
     maybeValid =
       find (\instr -> validInstr input instr) $
-        wildcardPermuts
-          (length input)
-          uniqLetters
+        wildcardPermuts (length input) uniqLetters
 
 part1 :: [String] -> Int
 part1 inputLines = sum $ map (length . findValidInstruction) inputLines
