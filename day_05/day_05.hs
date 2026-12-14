@@ -22,33 +22,26 @@ fileName "test2" = "test2.txt"
 fileName _ = "input.txt"
 
 data Button
-  = Append Int
+  = Oct
+  | Bksp
   | Mult Int
   | Div Int
+  | Append Int
   | Replace Int Int
-  | Oct
-  | Bksp
   deriving (Eq, Show)
 
-parseLiteral :: String -> Maybe Button
-parseLiteral "oct" = Just Oct
-parseLiteral "bksp" = Just Bksp
-parseLiteral input = Append <$> TR.readMaybe input
-
 parseOp :: String -> Maybe Button
+parseOp "oct"     = Just Oct
+parseOp "bksp"    = Just Bksp
 parseOp ('*' : x) = Mult <$> TR.readMaybe x
 parseOp ('/' : x) = Div <$> TR.readMaybe x
-parseOp input
-  | "->" `isInfixOf` input =
-      let inputTxt = T.pack input
-          (x : y : _) = map T.unpack $ T.splitOn "->" inputTxt
-       in Replace <$> TR.readMaybe x <*> TR.readMaybe y
-  | otherwise = Nothing
+parseOp input = splitResult $ map T.unpack $ T.splitOn "->" $ T.pack input
+  where
+    splitResult [input] = Append <$> TR.readMaybe input
+    splitResult (from:to:_) = Replace <$> TR.readMaybe from <*> TR.readMaybe to
 
 parseButton :: String -> Maybe Button
-parseButton input = parseLiteral content <|> parseOp content
-  where
-    content = takeWhile (/= ']') $ drop 1 input
+parseButton input = parseOp $ takeWhile (/= ']') $ drop 1 input
 
 decimalToOctal :: Int -> Int
 decimalToOctal 0 = 0
@@ -58,23 +51,19 @@ decimalToOctal input = read $ go input
     go x = go (x `div` 8) ++ (show $ x `mod` 8)
 
 applyButton :: Button -> Int -> Int
-applyButton (Append x) start = read $ show start <> show x
-applyButton (Mult x) start = start * x
-applyButton (Div x) start = start `div` x
-applyButton (Replace x y) start =
-  -- using T.pack for Text in order to use T.replace
-  let xStr = T.pack $ show x
-      yStr = T.pack $ show y
-      startStr = T.pack $ show start
-   in read $ T.unpack $ T.replace xStr yStr startStr
 applyButton Oct start = decimalToOctal start
 applyButton Bksp start =
   let startStr = show start
-   in if length startStr > 1
-        then
-          read $ init startStr
-        else
-          0
+   in if length startStr > 1 then read $ init startStr else 0
+applyButton (Mult x) start = start * x
+applyButton (Div x) start = start `div` x
+applyButton (Append x) start = read $ show start <> show x
+applyButton (Replace x y) start =
+  -- using T.pack for Text in order to use T.replace
+  let xStr     = T.pack $ show x
+      yStr     = T.pack $ show y
+      startStr = T.pack $ show start
+   in read $ T.unpack $ T.replace xStr yStr startStr
 
 processButtons :: [Button] -> Int
 processButtons buttons = foldl (\acc x -> applyButton x acc) 0 buttons
@@ -82,11 +71,22 @@ processButtons buttons = foldl (\acc x -> applyButton x acc) 0 buttons
 part1 :: [String] -> Int
 part1 inputLines = sum $ nub $ sort $ map processButtons buttonCombos
   where
-    buttons = fromJust $ sequence $ map parseButton $ words $ head inputLines
+    buttons = map (fromJust . parseButton) $ words $ head inputLines
     buttonCombos = concatMap (\reps -> replicateM reps buttons) [0 .. 3]
 
 part2 :: [String] -> Int
 part2 inputLines = undefined
+
+checkTest :: Int -> Int -> IO ()
+checkTest result testAnswer = do
+  print result
+  putStrLn $
+    "Asserting: our result ("
+      ++ show result
+      ++ ") == test answer ("
+      ++ show testAnswer
+      ++ ")"
+  assert (result == testAnswer) $ return ()
 
 main :: IO ()
 main = do
@@ -98,26 +98,8 @@ main = do
   inputLines <- lines <$> readFile (fileName part)
 
   case part of
-    "test1" -> do
-      let part1Result = part1 inputLines
-      print part1Result
-      putStrLn $
-        "Asserting: our result ("
-          ++ show part1Result
-          ++ ") == test answer ("
-          ++ show test1Answer
-          ++ ")"
-      assert (part1Result == test1Answer) $ return ()
-    "test2" -> do
-      let part2Result = part2 inputLines
-      print part2Result
-      putStrLn $
-        "Asserting: our result ("
-          ++ show part2Result
-          ++ ") == test answer ("
-          ++ show test2Answer
-          ++ ")"
-      assert (part2Result == test2Answer) $ return ()
+    "test1" -> checkTest (part1 inputLines) test1Answer
+    "test2" -> checkTest (part2 inputLines) test2Answer
     "part1" -> print $ part1 inputLines
     "part2" -> print $ part2 inputLines
     _ -> putStrLn $ "invalid part: " ++ part
